@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shabdle – Hindi Word Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B00;
+    --deep-saffron: #E55A00;
+    --gold: #D4AF37;
+    --dark: #1A0A00;
+    --maroon: #7B1E1E;
+    --cream: #FFF8EE;
+    --tile-bg: #2D1200;
+    --tile-border: #5C3317;
+    --correct: #2E7D32;
+    --present: #F57C00;
+    --absent: #3E2000;
+    --text-light: #FFF8EE;
+    --text-muted: #C4A882;
+    --key-bg: #3D1F00;
+    --key-border: #6B3A1F;
+    --shadow: 0 4px 24px rgba(255,107,0,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--dark);
+    color: var(--text-light);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at top, #3D1200 0%, #1A0A00 60%),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FF6B00' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* ── DECORATIVE BORDER ── */
+  .mandala-border {
+    position: fixed; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--maroon), var(--saffron), var(--gold), var(--saffron), var(--maroon));
+    z-index: 100;
+  }
+  .mandala-border-bottom {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, var(--maroon), var(--saffron), var(--gold), var(--saffron), var(--maroon));
+    z-index: 100;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 18px 24px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,107,0,0.2);
+    position: sticky; top: 4px; z-index: 50;
+    background: rgba(26,10,0,0.95);
+    backdrop-filter: blur(8px);
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .logo-om {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; color: var(--dark);
+    box-shadow: 0 0 16px rgba(255,107,0,0.5);
+    flex-shrink: 0;
+  }
+  .logo-text h1 {
+    font-size: 22px; font-weight: 800;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+  .logo-text small {
+    font-size: 10px; color: var(--text-muted); letter-spacing: 2px;
+    text-transform: uppercase; display: block; margin-top: -2px;
+  }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+
+  .btn-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,107,0,0.1); border: 1px solid rgba(255,107,0,0.3);
+    color: var(--saffron); cursor: pointer; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .btn-icon:hover { background: rgba(255,107,0,0.25); transform: scale(1.05); }
+
+  .btn-login {
+    padding: 7px 16px; border-radius: 20px;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    border: none; color: var(--dark);
+    font-weight: 700; font-size: 13px; cursor: pointer;
+    letter-spacing: 0.5px; transition: all 0.2s;
+    font-family: 'Poppins', sans-serif;
+  }
+  .btn-login:hover { opacity: 0.9; transform: scale(1.03); }
+  .user-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,107,0,0.1); border: 1px solid rgba(255,107,0,0.3);
+    border-radius: 20px; padding: 5px 12px;
+  }
+  .user-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--dark);
+  }
+  .user-name { font-size: 13px; font-weight: 600; color: var(--saffron); }
+
+  /* ── STREAK BAR ── */
+  .streak-bar {
+    background: rgba(255,107,0,0.07);
+    border-bottom: 1px solid rgba(255,107,0,0.1);
+    padding: 8px 24px;
+    display: flex; align-items: center; justify-content: center; gap: 32px;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 18px; font-weight: 800; color: var(--gold); }
+  .stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ── MAIN AREA ── */
+  main {
+    max-width: 520px; margin: 0 auto;
+    padding: 20px 16px 120px;
+  }
+
+  /* ── WORD HINT ── */
+  .word-hint {
+    text-align: center; margin-bottom: 18px;
+    font-size: 12px; color: var(--text-muted);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .word-hint span { color: var(--gold); font-weight: 600; }
+
+  /* ── GRID ── */
+  #grid {
+    display: flex; flex-direction: column; gap: 6px;
+    margin-bottom: 20px;
+  }
+  .row {
+    display: flex; gap: 6px; justify-content: center;
+  }
+  .tile {
+    width: 62px; height: 62px;
+    border: 2px solid var(--tile-border);
+    background: var(--tile-bg);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 800;
+    text-transform: uppercase;
+    color: var(--text-light);
+    transition: border-color 0.15s, transform 0.1s;
+    position: relative; overflow: hidden;
+    cursor: default; user-select: none;
+  }
+  .tile.filled { border-color: var(--saffron); }
+  .tile.pop { animation: pop 0.1s ease-out; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  .tile.flip {
+    animation: flip 0.5s ease forwards;
+  }
+  @keyframes flip {
+    0% { transform: rotateX(0deg); }
+    50% { transform: rotateX(90deg); }
+    100% { transform: rotateX(0deg); }
+  }
+  .tile.correct  { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .tile.present  { background: var(--present); border-color: var(--present); color: #fff; }
+  .tile.absent   { background: var(--absent);  border-color: var(--absent);  color: #aaa; }
+  .tile.shake { animation: shake 0.5s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* ── MESSAGE ── */
+  #message {
+    text-align: center; min-height: 28px; margin-bottom: 10px;
+    font-size: 14px; font-weight: 600; color: var(--gold);
+    letter-spacing: 0.5px;
+  }
+
+  /* ── MEANING CARD ── */
+  #meaning-card {
+    background: rgba(255,107,0,0.08);
+    border: 1px solid rgba(255,107,0,0.25);
+    border-radius: 10px; padding: 12px 16px;
+    margin-bottom: 14px; display: none;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .meaning-word { font-size: 20px; font-weight: 800; color: var(--saffron); }
+  .meaning-devanagari { font-size: 18px; color: var(--gold); margin-bottom: 4px; font-family: 'Tiro Devanagari Hindi', serif; }
+  .meaning-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ── KEYBOARD ── */
+  #keyboard {
+    position: fixed; bottom: 4px; left: 0; right: 0;
+    background: rgba(26,10,0,0.97);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(255,107,0,0.2);
+    padding: 10px 8px 14px;
+  }
+  .key-row {
+    display: flex; justify-content: center; gap: 5px; margin-bottom: 5px;
+  }
+  .key {
+    min-width: 34px; height: 52px; border-radius: 6px;
+    background: var(--key-bg); border: 1px solid var(--key-border);
+    color: var(--text-light); font-family: 'Poppins', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 6px; transition: all 0.15s;
+    text-transform: uppercase; user-select: none;
+  }
+  .key:active { transform: scale(0.94); }
+  .key.wide { min-width: 56px; font-size: 11px; }
+  .key.correct  { background: var(--correct); border-color: var(--correct); color: #fff; }
+  .key.present  { background: var(--present); border-color: var(--present); color: #fff; }
+  .key.absent   { background: var(--absent);  border-color: var(--absent);  color: #666; }
+  .key:hover:not(.correct):not(.present):not(.absent) {
+    background: rgba(255,107,0,0.25); border-color: var(--saffron);
+  }
+
+  /* ── MODALS ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(4px); padding: 20px;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: #1E0B00; border: 1px solid rgba(255,107,0,0.35);
+    border-radius: 16px; padding: 28px 24px; max-width: 380px; width: 100%;
+    position: relative; box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(255,107,0,0.1); border: none; color: var(--text-muted);
+    width: 28px; height: 28px; border-radius: 50%;
+    cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { color: var(--saffron); }
+  .modal h2 {
+    font-size: 20px; font-weight: 800; color: var(--saffron);
+    margin-bottom: 6px;
+  }
+  .modal p { font-size: 13px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px; }
+  .input-group { margin-bottom: 12px; }
+  .input-group label { font-size: 12px; color: var(--text-muted); margin-bottom: 5px; display: block; letter-spacing: 0.5px; }
+  .input-group input {
+    width: 100%; padding: 10px 14px; border-radius: 8px;
+    background: rgba(255,107,0,0.07); border: 1px solid rgba(255,107,0,0.3);
+    color: var(--text-light); font-family: 'Poppins', sans-serif;
+    font-size: 14px; outline: none; transition: border-color 0.2s;
+  }
+  .input-group input:focus { border-color: var(--saffron); }
+  .btn-primary {
+    width: 100%; padding: 12px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    border: none; color: var(--dark); font-family: 'Poppins', sans-serif;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: opacity 0.2s; margin-bottom: 10px;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-secondary {
+    width: 100%; padding: 10px; border-radius: 8px;
+    background: transparent; border: 1px solid rgba(255,107,0,0.3);
+    color: var(--saffron); font-family: 'Poppins', sans-serif;
+    font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { background: rgba(255,107,0,0.1); }
+  .divider { text-align: center; color: var(--text-muted); font-size: 12px; margin: 12px 0; }
+  .modal-footer { text-align: center; margin-top: 14px; font-size: 12px; color: var(--text-muted); }
+  .modal-footer a { color: var(--saffron); cursor: pointer; text-decoration: none; }
+
+  /* ── END MODAL ── */
+  .end-modal-word {
+    font-size: 32px; font-weight: 800; color: var(--saffron);
+    text-align: center; margin: 10px 0 4px; text-transform: uppercase;
+  }
+  .end-modal-devanagari {
+    text-align: center; font-size: 22px; color: var(--gold); margin-bottom: 6px;
+    font-family: 'Tiro Devanagari Hindi', serif;
+  }
+  .end-modal-meaning { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 18px; line-height: 1.5; }
+  .end-stats { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; }
+  .end-stat { text-align: center; }
+  .end-stat-num { font-size: 28px; font-weight: 800; color: var(--gold); }
+  .end-stat-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .next-game { text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+  .countdown { font-size: 22px; font-weight: 800; color: var(--saffron); display: block; }
+  .share-btn {
+    width: 100%; padding: 12px; border-radius: 8px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    border: none; color: #fff; font-family: 'Poppins', sans-serif;
+    font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 8px;
+  }
+
+  /* ── HOW TO PLAY ── */
+  .how-example { display: flex; gap: 5px; margin: 10px 0; justify-content: center; }
+  .how-tile {
+    width: 38px; height: 38px; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 800; text-transform: uppercase;
+  }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+    background: rgba(255,107,0,0.92); color: var(--dark);
+    padding: 10px 20px; border-radius: 20px;
+    font-size: 13px; font-weight: 700; z-index: 300;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+
+  /* ── LOADING ── */
+  #loading-screen {
+    position: fixed; inset: 0; background: var(--dark);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 500;
+  }
+  .loading-om {
+    font-size: 60px; animation: pulse 1.5s ease-in-out infinite;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.1)} }
+  .loading-text { margin-top: 16px; color: var(--text-muted); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
+
+  @media (max-width: 420px) {
+    .tile { width: 52px; height: 52px; font-size: 18px; }
+    .key { min-width: 30px; height: 46px; font-size: 12px; }
+    .key.wide { min-width: 48px; }
+    .stat-item { display: none; }
+    .stat-item:first-child, .stat-item:last-child { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<div class="mandala-border"></div>
+<div class="mandala-border-bottom"></div>
+
+<!-- LOADING -->
+<div id="loading-screen">
+  <div class="loading-om">ॐ</div>
+  <div class="loading-text">Loading Shabdle...</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-left">
+    <div class="logo-om">श</div>
+    <div class="logo-text">
+      <h1>SHABDLE</h1>
+      <small>Hindi Word Game</small>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn-icon" onclick="openHelp()" title="How to play">?</button>
+    <button class="btn-icon" onclick="openStats()" title="Statistics">📊</button>
+    <div id="auth-area">
+      <button class="btn-login" onclick="openLogin()">Login / Sign Up</button>
+    </div>
+  </div>
+</header>
+
+<!-- STREAK BAR -->
+<div class="streak-bar">
+  <div class="stat-item"><div class="stat-num" id="hdr-played">0</div><div class="stat-lbl">Played</div></div>
+  <div class="stat-item"><div class="stat-num" id="hdr-win">0%</div><div class="stat-lbl">Win %</div></div>
+  <div class="stat-item"><div class="stat-num" id="hdr-streak">🔥 0</div><div class="stat-lbl">Streak</div></div>
+  <div class="stat-item"><div class="stat-num" id="hdr-best">0</div><div class="stat-lbl">Best</div></div>
+</div>
+
+<!-- MAIN -->
+<main>
+  <div class="word-hint" id="word-hint">Today's word • <span id="hint-cat">—</span></div>
+  <div id="meaning-card">
+    <div class="meaning-word" id="mc-word"></div>
+    <div class="meaning-devanagari" id="mc-deva"></div>
+    <div class="meaning-text" id="mc-meaning"></div>
+  </div>
+  <div id="grid"></div>
+  <div id="message"></div>
+</main>
+
+<!-- KEYBOARD -->
+<div id="keyboard">
+  <div class="key-row" id="kr1"></div>
+  <div class="key-row" id="kr2"></div>
+  <div class="key-row" id="kr3"></div>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay hidden" id="modal-login">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-login')">✕</button>
+    <h2>🙏 Namaste!</h2>
+    <p>Sign in to track your streak, stats and unlock your score history.</p>
+    <div class="input-group"><label>Name / Username</label><input type="text" id="inp-name" placeholder="e.g. Rajesh Kumar"></div>
+    <div class="input-group"><label>Email</label><input type="email" id="inp-email" placeholder="you@example.com"></div>
+    <div class="input-group"><label>Password</label><input type="password" id="inp-pass" placeholder="••••••••"></div>
+    <button class="btn-primary" onclick="doLogin()">Login / Create Account</button>
+    <div class="divider">— or —</div>
+    <button class="btn-secondary" onclick="guestPlay()">Continue as Guest</button>
+    <div class="modal-footer">Your data stays on your device. No spam, ever.</div>
+  </div>
+</div>
+
+<!-- HOW TO PLAY -->
+<div class="modal-overlay hidden" id="modal-help">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-help')">✕</button>
+    <h2>🎮 How to Play</h2>
+    <p>Guess the <strong style="color:var(--saffron)">Hindi word</strong> written in English letters in <strong style="color:var(--saffron)">6 tries</strong>.</p>
+    <p style="margin-bottom:8px">After each guess, tiles change colour:</p>
+
+    <div class="how-example">
+      <div class="how-tile" style="background:var(--correct);color:#fff">K</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">H</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">A</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">N</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">A</div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px"><span style="color:#2E7D32;font-weight:700">Green</span> = right letter, right spot</p>
+
+    <div class="how-example">
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">S</div>
+      <div class="how-tile" style="background:var(--present);color:#fff">A</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">F</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">A</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">R</div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px"><span style="color:#F57C00;font-weight:700">Orange</span> = right letter, wrong spot</p>
+
+    <div class="how-example">
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">D</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">H</div>
+      <div class="how-tile" style="background:var(--absent);color:#666">O</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">O</div>
+      <div class="how-tile" style="background:var(--tile-bg);border:2px solid var(--tile-border)">P</div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-bottom:16px"><span style="color:#666;font-weight:700">Dark</span> = letter not in word</p>
+
+    <p style="font-size:12px;color:var(--text-muted)">A new Hindi word every day at midnight 🌙<br>Words are transliterated — type in English letters!</p>
+    <button class="btn-primary" style="margin-top:14px" onclick="closeModal('modal-help')">Let's Play! 🎯</button>
+  </div>
+</div>
+
+<!-- STATS MODAL -->
+<div class="modal-overlay hidden" id="modal-stats">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-stats')">✕</button>
+    <h2>📊 Your Stats</h2>
+    <div class="end-stats">
+      <div class="end-stat"><div class="end-stat-num" id="st-played">0</div><div class="end-stat-lbl">Played</div></div>
+      <div class="end-stat"><div class="end-stat-num" id="st-win">0%</div><div class="end-stat-lbl">Won</div></div>
+      <div class="end-stat"><div class="end-stat-num" id="st-streak">0</div><div class="end-stat-lbl">Streak 🔥</div></div>
+      <div class="end-stat"><div class="end-stat-num" id="st-best">0</div><div class="end-stat-lbl">Best 🏆</div></div>
+    </div>
+    <div id="guess-dist" style="margin-bottom:14px"></div>
+    <button class="btn-secondary" onclick="closeModal('modal-stats')">Close</button>
+  </div>
+</div>
+
+<!-- END MODAL -->
+<div class="modal-overlay hidden" id="modal-end">
+  <div class="modal">
+    <div id="end-emoji" style="text-align:center;font-size:40px;margin-bottom:8px">🎉</div>
+    <div id="end-headline" style="text-align:center;font-size:16px;font-weight:700;color:var(--saffron);margin-bottom:10px"></div>
+    <div class="end-modal-word" id="end-word"></div>
+    <div class="end-modal-devanagari" id="end-deva"></div>
+    <div class="end-modal-meaning" id="end-meaning"></div>
+    <div class="end-stats">
+      <div class="end-stat"><div class="end-stat-num" id="end-played">0</div><div class="end-stat-lbl">Played</div></div>
+      <div class="end-stat"><div class="end-stat-num" id="end-win">0%</div><div class="end-stat-lbl">Won</div></div>
+      <div class="end-stat"><div class="end-stat-num" id="end-streak">0</div><div class="end-stat-lbl">Streak</div></div>
+    </div>
+    <div class="next-game">Next word in <span class="countdown" id="countdown">--:--:--</span></div>
+    <button class="share-btn" onclick="shareResult()">📤 Share Result</button>
+    <button class="btn-secondary" onclick="closeModal('modal-end')">Keep Playing</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// WORD DATABASE — Hindi words (transliterated) with meaning
+// ═══════════════════════════════════════════════════════
+// ALL WORDS ARE EXACTLY 5 LETTERS (transliterated Hindi)
+const WORDS = [
+  // ── Food & Drink ──
+  { w:"khana", d:"खाना",  m:"Food — the love language of India",            cat:"Food" },
+  { w:"chaai", d:"चाय",   m:"Tea — India's favourite pause",                 cat:"Food" },
+  { w:"namak", d:"नमक",   m:"Salt — the taste of life",                      cat:"Food" },
+  { w:"chini", d:"चीनी",  m:"Sugar — sweetness of life",                     cat:"Food" },
+  { w:"sabzi", d:"सब्ज़ी", m:"Vegetable — colour on your plate",              cat:"Food" },
+  { w:"ladoo", d:"लड्डू", m:"Round sweet — a festival favourite",             cat:"Food" },
+  { w:"neebu", d:"नींबू", m:"Lemon — adds zest to everything",               cat:"Food" },
+  { w:"gulal", d:"गुलाल", m:"Coloured powder used during Holi",              cat:"Festivals" },
+  { w:"kheer", d:"खीर",   m:"Rice pudding — a festive Indian dessert",       cat:"Food" },
+  { w:"halwa", d:"हलवा",  m:"Sweet semolina pudding — comfort in a bowl",    cat:"Food" },
+  { w:"lassi", d:"लस्सी", m:"Yogurt drink — the coolness of Punjab",         cat:"Food" },
+  { w:"besan", d:"बेसन",  m:"Gram flour — base of countless Indian recipes", cat:"Food" },
+  { w:"kadhi", d:"कढ़ी",  m:"Yogurt-based curry — a North Indian classic",   cat:"Food" },
+  { w:"poori", d:"पूरी",  m:"Deep-fried bread — puffed up and golden",       cat:"Food" },
+  { w:"papad", d:"पापड़", m:"Crispy lentil wafer — the finishing touch",     cat:"Food" },
+  { w:"raita", d:"रायता", m:"Yogurt condiment — cools every spicy meal",     cat:"Food" },
+  { w:"imali", d:"इमली",  m:"Tamarind — the tangy soul of chutneys",         cat:"Food" },
+  { w:"methi", d:"मेथी",  m:"Fenugreek — bitter herb of Indian kitchens",    cat:"Food" },
+  { w:"tulsi", d:"तुलसी", m:"Holy basil — sacred plant in every courtyard",  cat:"Nature" },
+  { w:"adrak", d:"अदरक",  m:"Ginger — warmth in every cup of chai",          cat:"Food" },
+  // ── Nature & World ──
+  { w:"dhoop", d:"धूप",   m:"Sunlight — the golden morning warmth",          cat:"Nature" },
+  { w:"taaza", d:"ताज़ा", m:"Fresh — crisp and new",                         cat:"Nature" },
+  { w:"jugnu", d:"जुगनू", m:"Firefly — dancing light in the dark",           cat:"Nature" },
+  { w:"nadia", d:"नदिया", m:"River — flowing with stories untold",           cat:"Nature" },
+  { w:"badal", d:"बादल",  m:"Cloud — bearer of rain and hope",               cat:"Nature" },
+  { w:"sawan", d:"सावन",  m:"Monsoon month — rains that refresh the soul",   cat:"Nature" },
+  { w:"subah", d:"सुबह",  m:"Morning — when possibilities are endless",      cat:"Time" },
+  { w:"roshni",d:"रौशनी", m:"Light — that dispels every darkness",           cat:"Nature" },
+  { w:"phool", d:"फूल",   m:"Flower — beauty that blooms without reason",    cat:"Nature" },
+  { w:"paani", d:"पानी",  m:"Water — the source of all life",                cat:"Nature" },
+  { w:"chand", d:"चाँद",  m:"Moon — the poet's eternal muse",                cat:"Nature" },
+  { w:"harit", d:"हरित",  m:"Green — the colour of life and growth",         cat:"Nature" },
+  { w:"semal", d:"सेमल",  m:"Silk-cotton tree — blazing red in summer",      cat:"Nature" },
+  { w:"gulab", d:"गुलाब", m:"Rose — the queen of all flowers",               cat:"Nature" },
+  { w:"kesar", d:"केसर",  m:"Saffron — the most precious of spices",         cat:"Nature" },
+  // ── Life & Emotions ──
+  { w:"safar", d:"सफ़र",  m:"Journey — every path teaches something",        cat:"Life" },
+  { w:"khwab", d:"ख्वाब", m:"Dream — what the heart whispers at night",      cat:"Emotions" },
+  { w:"jazba", d:"जज़्बा", m:"Passion — the fire within",                    cat:"Emotions" },
+  { w:"umeed", d:"उम्मीद",m:"Hope — the last thing to leave",                cat:"Emotions" },
+  { w:"sakun", d:"सकून",  m:"Peace — the calm you seek inside",              cat:"Emotions" },
+  { w:"yaari", d:"यारी",  m:"Friendship — the bond that needs no reason",    cat:"People" },
+  { w:"irada", d:"इरादा", m:"Intention / Will — the power of resolve",       cat:"Life" },
+  { w:"himmt", d:"हिम्मत",m:"Courage — what keeps you going",                cat:"Emotions" },
+  { w:"sharm", d:"शर्म",  m:"Shame / Shyness — a blush of modesty",         cat:"Emotions" },
+  { w:"khushi", d:"ख़ुशी", m:"Happiness — the simplest, rarest treasure",    cat:"Emotions" },
+  { w:"dukhi", d:"दुखी",  m:"Sad / Grieving — carrying sorrow within",      cat:"Emotions" },
+  { w:"pyaar", d:"प्यार", m:"Love — the word that says everything",          cat:"Emotions" },
+  { w:"aadat", d:"आदत",   m:"Habit — the silent shaper of character",        cat:"Life" },
+  { w:"shanti",d:"शांति", m:"Peace — the stillness of a still mind",         cat:"Emotions" },
+  // ── Culture & Society ──
+  { w:"kajal", d:"काजल",  m:"Kohl — the dark liner of Indian eyes",          cat:"Culture" },
+  { w:"tilak", d:"तिलक",  m:"Sacred mark on the forehead",                   cat:"Culture" },
+  { w:"kurta", d:"कुर्ता",m:"Traditional Indian shirt — worn with pride",    cat:"Clothing" },
+  { w:"rakhi", d:"राखी",  m:"Sacred thread tied on Raksha Bandhan",         cat:"Festivals" },
+  { w:"dupat", d:"दुपट्टा",m:"Long scarf — draped with grace",               cat:"Clothing" },
+  { w:"dhoti", d:"धोती",  m:"Traditional lower garment — timeless elegance", cat:"Clothing" },
+  { w:"mehndi",d:"मेहंदी", m:"Henna — painted on hands for every celebration",cat:"Culture" },
+  { w:"saree", d:"साड़ी",  m:"Six yards of elegance — the Indian woman's pride",cat:"Clothing" },
+  { w:"pagri", d:"पगड़ी", m:"Turban — worn with honour and dignity",         cat:"Clothing" },
+  { w:"thali", d:"थाली",  m:"A plate of everything — the full Indian meal",  cat:"Culture" },
+  { w:"aarti", d:"आरती",  m:"Hindu devotional ritual with lamps and song",   cat:"Culture" },
+  { w:"mantr", d:"मंत्र", m:"Sacred chant — words with divine power",        cat:"Culture" },
+  { w:"pooja", d:"पूजा",  m:"Worship ritual — devotion in every gesture",    cat:"Culture" },
+  { w:"karma", d:"कर्म",  m:"Deed / Fate — what you do returns to you",      cat:"Culture" },
+  { w:"dharma",d:"धर्म",  m:"Righteousness — the moral path of life",        cat:"Culture" },
+  { w:"yoga", d:"योग",    m:"Union of mind and body — India's gift to world", cat:"Culture" },
+  // ── Places & Objects ──
+  { w:"kitab", d:"किताब", m:"Book — a world in your hands",                  cat:"Objects" },
+  { w:"dilli", d:"दिल्ली",m:"Delhi — the heart of India",                    cat:"Places" },
+  { w:"mahal", d:"महल",   m:"Palace — where history breathes",               cat:"Places" },
+  { w:"nagar", d:"नगर",   m:"City / Town — where lives intersect",           cat:"Places" },
+  { w:"sadak", d:"सड़क",  m:"Road — the path that connects us all",          cat:"Places" },
+  { w:"darya", d:"दरिया", m:"River / Sea — vast, deep, and endless",         cat:"Nature" },
+  { w:"makan", d:"मकान",  m:"House — four walls that hold a family",         cat:"Places" },
+  { w:"dukan", d:"दुकान", m:"Shop — where commerce meets community",         cat:"Places" },
+  { w:"kamra", d:"कमरा",  m:"Room — a private world within walls",           cat:"Objects" },
+  { w:"kursi", d:"कुर्सी",m:"Chair — where the mighty sit",                  cat:"Objects" },
+  { w:"ghadi", d:"घड़ी",  m:"Clock / Watch — time on your wrist",            cat:"Objects" },
+  { w:"chabi", d:"चाबी",  m:"Key — the opener of all locked things",         cat:"Objects" },
+  { w:"tabla", d:"तबला",  m:"Percussion drum — heartbeat of Indian music",   cat:"Arts" },
+  { w:"sitar", d:"सितार", m:"Plucked string instrument — voice of ragas",    cat:"Arts" },
+  { w:"veena", d:"वीणा",  m:"Ancient string instrument of divine origin",    cat:"Arts" },
+  // ── People & Relationships ──
+  { w:"nanak", d:"नानक",  m:"Guru Nanak — founder of Sikhism, saint of love",cat:"People" },
+  { w:"sahib", d:"साहिब", m:"Sir / Master — a term of respect",              cat:"People" },
+  { w:"bahan", d:"बहन",   m:"Sister — a lifelong bond of love",              cat:"People" },
+  { w:"pitaa", d:"पिता",  m:"Father — the quiet pillar of every family",     cat:"People" },
+  { w:"maata", d:"माता",  m:"Mother — the first home we ever knew",          cat:"People" },
+  { w:"yoddh", d:"योद्धा",m:"Warrior — one who fights for what is right",    cat:"People" },
+  { w:"kisan", d:"किसान", m:"Farmer — the backbone of India",                cat:"People" },
+  { w:"sainik",d:"सैनिक", m:"Soldier — who guards our borders and sleep",    cat:"People" },
+  // ── Arts & Learning ──
+  { w:"gaana", d:"गाना",  m:"Song — music of the soul",                      cat:"Arts" },
+  { w:"nazam", d:"नज़म",  m:"Poem — words woven with feeling",               cat:"Arts" },
+  { w:"kahani",d:"कहानी", m:"Story — how wisdom travels across generations", cat:"Arts" },
+  { w:"natak", d:"नाटक",  m:"Play / Drama — life on a stage",                cat:"Arts" },
+  { w:"chittr",d:"चित्र", m:"Picture / Painting — art frozen in time",       cat:"Arts" },
+  { w:"vidya", d:"विद्या", m:"Knowledge — the wealth that cannot be stolen",  cat:"Learning" },
+  { w:"gyana", d:"ज्ञान", m:"Wisdom — deeper than knowledge alone",          cat:"Learning" },
+  { w:"shiksh",d:"शिक्षा",m:"Education — the light that never goes out",     cat:"Learning" },
+  // ── Actions & Qualities ──
+  { w:"mehnt", d:"मेहनत", m:"Hard work — the only shortcut to success",      cat:"Life" },
+  { w:"sahas", d:"साहस",  m:"Bravery — facing fear with open eyes",          cat:"Life" },
+  { w:"sevaa", d:"सेवा",  m:"Service — the highest form of devotion",        cat:"Life" },
+  { w:"nyaya", d:"न्याय", m:"Justice — the pillar every society needs",       cat:"Life" },
+  { w:"satya", d:"सत्य",  m:"Truth — Gandhi's weapon and way of life",       cat:"Life" },
+  { w:"ahims", d:"अहिंसा",m:"Non-violence — the gentlest form of power",     cat:"Life" },
+  { w:"tyaag", d:"त्याग", m:"Sacrifice — giving up for a greater good",      cat:"Life" },
+  { w:"vivek", d:"विवेक", m:"Wisdom / Discernment — knowing right from wrong",cat:"Life" },
+];
+
+// Pick daily word deterministically (by date) — only 5-letter pool
+function getDailyWord() {
+  const today = new Date();
+  const seed = today.getFullYear() * 10000 + (today.getMonth()+1) * 100 + today.getDate();
+  return WORDS[seed % WORDS.length];
+}
+
+// ═══════════════════════════════════════════════
+// VALID GUESSES — include all word roots (simplified)
+// ═══════════════════════════════════════════════
+const VALID_GUESSES_EXTRA = [
+  "aasha","abhi","achha","adrak","ajab","akhil","alap","anand","ankur","anna",
+  "apna","arth","asha","asli","atal","azad","badam","badal","bagen","bahan",
+  "bahar","bahut","bakri","bandh","barat","barfi","barsa","basant","batao",
+  "bazoo","besan","bhai","bhakt","bhang","bharat","bhool","bhor","bimba",
+  "bindu","bodhi","budha","byaah","chand","charp","cheez","chela","chhap",
+  "chhot","choli","chuna","dabba","daant","daaru","dabur","dadar","dalal",
+  "danda","darya","dekho","denim","deshj","devta","dhaba","dhaga","dhana",
+  "dharm","dhoni","dhuan","dhula","dhyan","dikha","dilli","dohra","duaba",
+  "dunga","durga","faida","fakir","fareb","fateh","gagan","gajab","ganda",
+  "garib","garmi","gattu","geela","genda","ghoda","ghoom","gilli","golma",
+  "gopal","gopya","goraa","gulab","gully","gupta","haath","haldi","hamra",
+  "hansi","haras","harij","harke","harki","hasta","havai","hazel","henna",
+  "heera","hindu","hiran","idhar","imaan","imli","insaf","irada","ishaq",
+  "jaaib","jaadu","jaaga","jaago","jaali","jaana","jalsa","jamun","janab",
+  "jashn","jawan","jazba","jeena","jeeya","jheel","jigar","jinka","joker",
+  "jugal","jumla","jyoti","kaala","kaash","kabab","kacch","kajri","kakdi",
+  "kalam","kamra","kanha","kanji","kansa","kapas","karha","karma","kasam",
+  "katha","kauda","keeda","kehar","kesar","kevra","khara","khata","kheer",
+  "khelo","kheti","khula","kirpa","kirti","kisan","komal","konsa","kotha",
+  "kukur","kulfi","kumud","kursi","laagi","laana","laila","lakha","laksh",
+  "lamba","lamha","lassi","lauki","launa","lemon","limbu","linga","lotus",
+  "machi","madhu","mafia","magan","magar","magaz","mahaj","mahal","mahim",
+  "maina","makan","manga","mango","manoj","masti","matka","meeta","mehar",
+  "mehak","mehek","melon","mehnd","menda","momos","mooli","motaa","mudra",
+  "munna","murad","murga","musht","naach","naath","naeem","nagar","nagri",
+  "naiya","naksh","nakul","nanda","nanga","narad","narma","nasha","natak",
+  "naval","nayan","nazuk","neend","neeti","niche","nimbu","nirma","niyam",
+  "nyaya","ohaar","okhla","omega","paala","paanv","pahal","paisa","paksh",
+  "pakka","palak","panda","parha","parsa","patak","patni","pattu","payar",
+  "peeda","peepa","peeth","pehna","penda","pheri","phool","pipal","pitaa",
+  "plumb","pokha","potla","praan","preet","priya","pungi","pyaas","qaidi",
+  "qarib","rahan","rakhi","ramai","ramji","ratna","ravan","ravat","rawat",
+  "riyaz","rozga","rudra","rumal","saada","saath","sabak","sadak","sagas",
+  "sagha","sagri","sahas","sahib","saiga","sajna","sakhi","sakth","salsa",
+  "sama","saman","samay","sanga","sarso","sason","sauda","sawan","seema",
+  "seeta","sehri","semal","senar","sethu","shaam","shaan","shair","shakt",
+  "shama","shauk","shiva","shola","shukr","simha","singh","singi","sirsa",
+  "sitar","sobha","sobhi","socha","sokha","sonch","sopan","souda","sruti",
+  "subah","subha","sudha","sukha","sunar","sunho","supne","surma","sutra",
+  "swarg","swath","taabu","taala","taaza","tadap","taili","takht","taklu",
+  "talab","talaq","talav","talib","tanda","tangi","tapas","tatva","teeja",
+  "teelu","thali","thana","thoda","thola","tikka","tirth","toota","toran",
+  "tulsi","tumba","turai","udaan","udasi","ujala","uktha","ulhas","uncha",
+  "ustad","vaada","vaaky","vaart","vadhu","vaidy","vaira","vakil","vanar",
+  "vansh","vapas","varsh","vatan","vidya","vilas","viman","virar","virya",
+  "vishu","vrath","vyaaj","yaara","yagna","yatra","yogya","yuvan","zakat",
+  "zakir","zarda","zeera","zonal","zwaan"
+];
+
+// Flatten all words into valid set
+const ALL_VALID = new Set([
+  ...WORDS.map(w => w.w),
+  ...VALID_GUESSES_EXTRA
+]);
+
+// ═══════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════
+const WORD_LEN = 5;
+const MAX_ROWS = 6;
+let currentWord, currentRow = 0, currentCol = 0, gameOver = false;
+let grid = [], keyStates = {};
+let stats = { played:0, won:0, streak:0, best:0, dist:[0,0,0,0,0,0] };
+let shareEmojis = [];
+let todayKey = '';
+let countdownInterval;
+
+function loadStats() {
+  try { const s = localStorage.getItem('shabdle_stats'); if(s) stats = JSON.parse(s); } catch(e) {}
+}
+function saveStats() {
+  try { localStorage.setItem('shabdle_stats', JSON.stringify(stats)); } catch(e) {}
+}
+function loadUser() {
+  try { return JSON.parse(localStorage.getItem('shabdle_user') || 'null'); } catch(e) { return null; }
+}
+function saveUser(u) {
+  try { localStorage.setItem('shabdle_user', JSON.stringify(u)); } catch(e) {}
+}
+function loadTodayState() {
+  try {
+    const s = localStorage.getItem('shabdle_today_' + todayKey);
+    return s ? JSON.parse(s) : null;
+  } catch(e) { return null; }
+}
+function saveTodayState() {
+  try {
+    localStorage.setItem('shabdle_today_' + todayKey, JSON.stringify({
+      row: currentRow, col: currentCol, gameOver, grid: grid.map(r => r.map(c => ({ ...c }))),
+      shareEmojis, keyStates
+    }));
+  } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// BUILD UI
+// ═══════════════════════════════════════════════
+function buildGrid() {
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  grid = [];
+  for(let r = 0; r < MAX_ROWS; r++) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    grid[r] = [];
+    for(let c = 0; c < WORD_LEN; c++) {
+      const t = document.createElement('div');
+      t.className = 'tile';
+      t.id = `t-${r}-${c}`;
+      row.appendChild(t);
+      grid[r][c] = { letter: '', state: '' };
+    }
+    g.appendChild(row);
+  }
+}
+
+const ROWS_DEF = [
+  ['q','w','e','r','t','y','u','i','o','p'],
+  ['a','s','d','f','g','h','j','k','l'],
+  ['ENTER','z','x','c','v','b','n','m','⌫']
+];
+function buildKeyboard() {
+  ROWS_DEF.forEach((row, ri) => {
+    const kr = document.getElementById('kr' + (ri+1));
+    kr.innerHTML = '';
+    row.forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'key' + (k.length > 1 ? ' wide' : '');
+      btn.textContent = k === '⌫' ? '⌫' : k.toUpperCase();
+      btn.dataset.key = k;
+      btn.onclick = () => handleKey(k);
+      btn.id = 'key-' + k;
+      kr.appendChild(btn);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════
+// GAME LOGIC
+// ═══════════════════════════════════════════════
+function handleKey(k) {
+  if(gameOver) return;
+  if(k === 'ENTER') { submitGuess(); return; }
+  if(k === '⌫' || k === 'Backspace') { deleteLetter(); return; }
+  if(/^[a-zA-Z]$/.test(k) && currentCol < WORD_LEN) {
+    addLetter(k.toLowerCase());
+  }
+}
+
+function addLetter(l) {
+  if(currentCol >= WORD_LEN) return;
+  grid[currentRow][currentCol].letter = l;
+  const tile = document.getElementById(`t-${currentRow}-${currentCol}`);
+  tile.textContent = l.toUpperCase();
+  tile.className = 'tile filled pop';
+  setTimeout(() => tile.classList.remove('pop'), 120);
+  currentCol++;
+}
+
+function deleteLetter() {
+  if(currentCol <= 0) return;
+  currentCol--;
+  grid[currentRow][currentCol].letter = '';
+  const tile = document.getElementById(`t-${currentRow}-${currentCol}`);
+  tile.textContent = '';
+  tile.className = 'tile';
+}
+
+function submitGuess() {
+  if(currentCol < WORD_LEN) { shakeRow(); showToast('Not enough letters!'); return; }
+  const guess = grid[currentRow].map(c => c.letter).join('');
+  if(!ALL_VALID.has(guess) && guess !== currentWord.w) {
+    shakeRow();
+    showToast('Word not in list! Try another.');
+    return;
+  }
+  evaluateGuess(guess);
+}
+
+function evaluateGuess(guess) {
+  const answer = currentWord.w;
+  const result = Array(WORD_LEN).fill('absent');
+  const ansArr = answer.split('');
+  const guessArr = guess.split('');
+  const usedAns = Array(WORD_LEN).fill(false);
+
+  // Correct pass
+  for(let i = 0; i < WORD_LEN; i++) {
+    if(guessArr[i] === ansArr[i]) { result[i] = 'correct'; usedAns[i] = true; }
+  }
+  // Present pass
+  for(let i = 0; i < WORD_LEN; i++) {
+    if(result[i] === 'correct') continue;
+    for(let j = 0; j < WORD_LEN; j++) {
+      if(!usedAns[j] && guessArr[i] === ansArr[j]) {
+        result[i] = 'present'; usedAns[j] = true; break;
+      }
+    }
+  }
+
+  // Animate tiles
+  const emojiRow = [];
+  result.forEach((state, i) => {
+    const tile = document.getElementById(`t-${currentRow}-${i}`);
+    setTimeout(() => {
+      tile.classList.add('flip');
+      setTimeout(() => { tile.className = `tile ${state}`; tile.textContent = guessArr[i].toUpperCase(); }, 250);
+    }, i * 120);
+    grid[currentRow][i].state = state;
+    emojiRow.push(state === 'correct' ? '🟩' : state === 'present' ? '🟧' : '⬛');
+    // Update key colour (don't downgrade correct)
+    const cur = keyStates[guessArr[i]];
+    if(cur !== 'correct') {
+      if(state === 'correct' || !cur || cur === 'absent' && state === 'present') {
+        keyStates[guessArr[i]] = state;
+      }
+    }
+  });
+  shareEmojis.push(emojiRow.join(''));
+
+  setTimeout(() => {
+    updateKeys();
+    currentRow++;
+    currentCol = 0;
+    const won = result.every(r => r === 'correct');
+    if(won) {
+      gameOver = true;
+      stats.played++; stats.won++; stats.streak++; stats.best = Math.max(stats.best, stats.streak);
+      if(currentRow-1 < 6) stats.dist[currentRow-1]++;
+      saveStats(); updateHdrStats();
+      setTimeout(() => {
+        showMeaning();
+        setTimeout(() => openEndModal(true), 700);
+      }, WORD_LEN * 120 + 300);
+    } else if(currentRow >= MAX_ROWS) {
+      gameOver = true;
+      stats.played++; stats.streak = 0;
+      saveStats(); updateHdrStats();
+      setTimeout(() => {
+        showMeaning();
+        setTimeout(() => openEndModal(false), 700);
+      }, WORD_LEN * 120 + 300);
+    }
+    saveTodayState();
+  }, WORD_LEN * 120 + 50);
+}
+
+function updateKeys() {
+  Object.entries(keyStates).forEach(([k, state]) => {
+    const el = document.getElementById('key-' + k);
+    if(el) { el.classList.remove('correct','present','absent'); el.classList.add(state); }
+  });
+}
+
+function shakeRow() {
+  for(let c = 0; c < WORD_LEN; c++) {
+    const t = document.getElementById(`t-${currentRow}-${c}`);
+    t.classList.add('shake');
+    setTimeout(() => t.classList.remove('shake'), 500);
+  }
+}
+
+function showMeaning() {
+  const mc = document.getElementById('meaning-card');
+  document.getElementById('mc-word').textContent = currentWord.w.toUpperCase();
+  document.getElementById('mc-deva').textContent = currentWord.d;
+  document.getElementById('mc-meaning').textContent = currentWord.m;
+  mc.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════
+// RESTORE STATE
+// ═══════════════════════════════════════════════
+function restoreState(saved) {
+  currentRow = saved.row; currentCol = saved.col; gameOver = saved.gameOver;
+  shareEmojis = saved.shareEmojis || []; keyStates = saved.keyStates || {};
+  saved.grid.forEach((row, ri) => {
+    row.forEach((cell, ci) => {
+      grid[ri][ci] = { ...cell };
+      const tile = document.getElementById(`t-${ri}-${ci}`);
+      tile.textContent = cell.letter ? cell.letter.toUpperCase() : '';
+      if(cell.state) tile.className = `tile ${cell.state}`;
+      else if(cell.letter) tile.className = 'tile filled';
+    });
+  });
+  updateKeys();
+  if(gameOver) { showMeaning(); }
+}
+
+// ═══════════════════════════════════════════════
+// END MODAL
+// ═══════════════════════════════════════════════
+function openEndModal(won) {
+  document.getElementById('end-emoji').textContent = won ? (currentRow<=2?'🏆':currentRow<=4?'🎉':'😅') : '😔';
+  document.getElementById('end-headline').textContent = won
+    ? (currentRow<=2?'Shabash! Incredible!':currentRow<=4?'Wah! Well played!':'Phew! Got it!')
+    : 'Better luck tomorrow!';
+  document.getElementById('end-word').textContent = currentWord.w.toUpperCase();
+  document.getElementById('end-deva').textContent = currentWord.d;
+  document.getElementById('end-meaning').textContent = currentWord.m;
+  document.getElementById('end-played').textContent = stats.played;
+  document.getElementById('end-win').textContent = stats.played ? Math.round(stats.won/stats.played*100)+'%' : '0%';
+  document.getElementById('end-streak').textContent = stats.streak;
+  openModal('modal-end');
+  startCountdown();
+}
+
+function startCountdown() {
+  if(countdownInterval) clearInterval(countdownInterval);
+  function tick() {
+    const now = new Date();
+    const midnight = new Date(); midnight.setHours(24,0,0,0);
+    const diff = midnight - now;
+    const h = String(Math.floor(diff/3600000)).padStart(2,'0');
+    const m = String(Math.floor(diff%3600000/60000)).padStart(2,'0');
+    const s = String(Math.floor(diff%60000/1000)).padStart(2,'0');
+    document.getElementById('countdown').textContent = `${h}:${m}:${s}`;
+  }
+  tick(); countdownInterval = setInterval(tick, 1000);
+}
+
+function shareResult() {
+  const won = shareEmojis.length < MAX_ROWS || shareEmojis[shareEmojis.length-1] === '🟩🟩🟩🟩🟩';
+  const lines = [
+    `🇮🇳 Shabdle — ${todayKey}`,
+    `${won ? currentRow : 'X'}/${MAX_ROWS}`,
+    ...shareEmojis,
+    '',
+    'Play at: shabdle.in'
+  ];
+  const text = lines.join('\n');
+  if(navigator.share) {
+    navigator.share({ text }).catch(()=>{});
+  } else if(navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+  } else {
+    showToast('Copy: ' + text.slice(0,40) + '...');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// STATS & HEADER
+// ═══════════════════════════════════════════════
+function updateHdrStats() {
+  document.getElementById('hdr-played').textContent = stats.played;
+  document.getElementById('hdr-win').textContent = stats.played ? Math.round(stats.won/stats.played*100)+'%' : '0%';
+  document.getElementById('hdr-streak').textContent = '🔥 ' + stats.streak;
+  document.getElementById('hdr-best').textContent = stats.best;
+}
+function openStats() {
+  document.getElementById('st-played').textContent = stats.played;
+  document.getElementById('st-win').textContent = stats.played ? Math.round(stats.won/stats.played*100)+'%' : '0%';
+  document.getElementById('st-streak').textContent = stats.streak;
+  document.getElementById('st-best').textContent = stats.best;
+  // Guess distribution
+  const dist = document.getElementById('guess-dist');
+  const maxD = Math.max(...stats.dist, 1);
+  dist.innerHTML = stats.dist.map((n, i) => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+      <span style="font-size:12px;color:var(--text-muted);width:14px;text-align:right">${i+1}</span>
+      <div style="flex:1;background:rgba(255,107,0,0.08);border-radius:4px;height:22px;overflow:hidden">
+        <div style="height:100%;width:${Math.max(n/maxD*100,4)}%;background:${n?'linear-gradient(90deg,var(--saffron),var(--gold))':'transparent'};border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px">
+          <span style="font-size:11px;font-weight:700;color:var(--dark)">${n||''}</span>
+        </div>
+      </div>
+    </div>`).join('');
+  openModal('modal-stats');
+}
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+function doLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  if(!name || !email) { showToast('Please fill name & email'); return; }
+  const user = { name, email, since: new Date().toISOString() };
+  saveUser(user);
+  renderUserBadge(user);
+  closeModal('modal-login');
+  showToast(`Welcome, ${name.split(' ')[0]}! 🙏`);
+}
+function guestPlay() {
+  closeModal('modal-login');
+  showToast('Playing as Guest. Stats saved locally.');
+}
+function renderUserBadge(user) {
+  const area = document.getElementById('auth-area');
+  const initial = user.name.charAt(0).toUpperCase();
+  area.innerHTML = `<div class="user-badge">
+    <div class="user-avatar">${initial}</div>
+    <span class="user-name">${user.name.split(' ')[0]}</span>
+    <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px" onclick="logoutUser()">✕</button>
+  </div>`;
+}
+function logoutUser() {
+  localStorage.removeItem('shabdle_user');
+  document.getElementById('auth-area').innerHTML = '<button class="btn-login" onclick="openLogin()">Login / Sign Up</button>';
+  showToast('Logged out. See you tomorrow! 🙏');
+}
+
+// ═══════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function openLogin() { openModal('modal-login'); }
+function openHelp() { openModal('modal-help'); }
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if(e.target === overlay) overlay.classList.add('hidden');
+  });
+});
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════
+// KEYBOARD EVENTS
+// ═══════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if(e.target.tagName === 'INPUT') return;
+  if(e.key === 'Enter') handleKey('ENTER');
+  else if(e.key === 'Backspace') handleKey('Backspace');
+  else if(/^[a-zA-Z]$/.test(e.key)) handleKey(e.key.toLowerCase());
+});
+
+// ═══════════════════════════════════════════════
+// HINT & CATEGORY
+// ═══════════════════════════════════════════════
+function updateHint() {
+  document.getElementById('hint-cat').textContent = currentWord.cat;
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+function init() {
+  loadStats();
+  const wordObj = getDailyWord();
+  currentWord = wordObj;
+  const d = new Date();
+  todayKey = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  buildGrid();
+  buildKeyboard();
+  updateHdrStats();
+  updateHint();
+
+  // Restore user
+  const user = loadUser();
+  if(user) renderUserBadge(user);
+
+  // Restore today's game if played
+  const saved = loadTodayState();
+  if(saved) {
+    restoreState(saved);
+  }
+
+  // Hide loading
+  setTimeout(() => {
+    const ls = document.getElementById('loading-screen');
+    ls.style.transition = 'opacity 0.5s';
+    ls.style.opacity = '0';
+    setTimeout(() => ls.remove(), 500);
+
+    // Show help on first visit
+    const seen = localStorage.getItem('shabdle_seen');
+    if(!seen && !saved) {
+      openHelp();
+      localStorage.setItem('shabdle_seen', '1');
+    }
+  }, 900);
+}
+
+init();
+</script>
+</body>
+</html>
